@@ -1,0 +1,1357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Farsi Vocabulary Challenge - SEM III_M1</title>
+<style>
+  body {
+    font-family: "Times New Roman", serif;
+    max-width: 700px;
+    margin: 20px auto;
+    padding: 10px;
+  }
+  h1, h2, #vocab-word, #context-section {
+    text-align: center;
+  }
+  h1 {
+    font-weight: bold;
+    font-size: 1.9rem;
+    margin-bottom: 0;
+  }
+  h2 {
+    font-weight: normal;
+    font-size: 1.2rem;
+    margin-top: 0;
+    margin-bottom: 20px;
+  }
+  #vocab-word {
+    font-size: 1.65rem; /* slightly smaller than before but larger than before-reduced */
+    font-weight: bold;
+    margin-bottom: 20px;
+  }
+  #answers {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    margin-bottom: 15px;
+  }
+  .answer-box {
+    color: white;
+    font-family: "Times New Roman", serif;
+    font-size: 1.4rem;
+    padding: 10px 20px;
+    border-radius: 8px;
+    cursor: pointer;
+    position: relative;
+    user-select: none;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    border: none;
+    box-shadow: 0 6px 10px rgba(0,0,0,0.3);
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .answer-box:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 12px rgba(0,0,0,0.35);
+  }
+  .answer-box:active {
+    transform: translateY(2px);
+    box-shadow: 0 3px 5px rgba(0,0,0,0.25) inset;
+  }
+  .color-blue { background-color: #2196f3; }
+  .color-orange { background-color: #ff9800; }
+  .color-purple { background-color: #9c27b0; }
+  .answer-box .feedback { margin-left: 15px; font-size: 1.5rem; }
+  #context-section {
+    margin-top: 10px;
+    margin-bottom: 20px;
+  }
+  #reveal-btn {
+    display: inline-block;
+    margin-bottom: 8px;
+    padding: 7px 15px;
+    font-size: 1rem;
+    cursor: pointer;
+    position: relative;
+    transition: all 0.3s ease;
+  }
+  #reveal-btn.active {
+    background-color: #4caf50;
+    box-shadow: 0 0 15px #4caf50;
+  }
+  #reveal-indicator {
+    display: none;
+    text-align: center; /* center both arrow and text */
+    animation: bounce 1s infinite;
+    margin-top: 5px;
+  }
+  #reveal-arrow {
+    display: block;
+    font-size: 1.5rem;  /* bigger arrow */
+    margin-bottom: 2px;
+  }
+  #reveal-text {
+    display: block;
+    font-size: 1.2rem;
+    color: brown;       /* font color brown */
+    font-weight: bold;  /* bold text */
+  }
+  @keyframes bounce {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-6px); }
+  }
+  #farsi-context {
+    filter: blur(6px);
+    font-size: 1.4rem;
+    padding: 10px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    user-select: none;
+    min-height: 55px;
+    margin: 0 auto;
+    max-width: 600px;
+  }
+  #farsi-context.context-clear { filter: none; user-select: text; }
+  #english-context {
+    margin-top: 10px;
+    font-style: italic;
+    color: #555;
+    min-height: 30px;
+    max-width: 600px;
+    margin-left: auto;
+    margin-right: auto;
+    font-size: 1.1rem;
+  }
+  audio { width: 100%; margin-top: 10px; outline: none; }
+  #navigation { display: flex; justify-content: space-between; align-items: center; }
+  button {
+    font-family: "Times New Roman", serif;
+    font-size: 1rem;
+    padding: 10px 18px;
+    cursor: pointer;
+    background-color: #2196f3;
+    border: none;
+    border-radius: 6px;
+    color: white;
+  }
+  button:disabled { background-color: #90caf9; cursor: not-allowed; }
+  #progress-text { font-size: 1rem; }
+  @media (max-width: 480px) {
+    body { margin: 10px; }
+    .answer-box { font-size: 1rem; padding: 8px 15px; }
+  }
+  #audio-mc-section {
+    display: none;
+    text-align: center;
+    margin-top: 25px;
+  }
+  #audio-mc-section p {
+    font-weight: bold;
+    font-size: 1.5rem;
+    margin-bottom: 20px;
+  }
+  #audio-mc-section .answer-box {
+    font-size: 1.3rem;
+    margin: 12px auto;
+    max-width: 650px;
+    padding: 10px 20px;
+    border: none;
+    box-shadow: 0 6px 10px rgba(0,0,0,0.3);
+  }
+  #audio-mc-section .answer-box .feedback {
+    font-size: 1.6rem;
+    margin-left: 15px;
+  }
+</style>
+</head>
+<body>
+
+<h1>Farsi Vocabulary Challenge</h1>
+<h2>SEM III_M1</h2>
+
+<div id="vocab-word">Loading...</div>
+<div id="answers"></div>
+
+<div id="context-section">
+  <button id="reveal-btn">Reveal Context</button>
+  <div id="reveal-indicator">
+    <span id="reveal-arrow">⬆️</span>
+    <span id="reveal-text">Now you can click Reveal Context! 🎉</span>
+  </div>
+  <div id="farsi-context">...</div>
+  <div id="english-context"></div>
+  <audio id="audio-player" controls preload="none">
+    <source src="" type="audio/wav" />
+    Your browser does not support the audio element.
+  </audio>
+</div>
+
+<div id="audio-mc-section"></div>
+
+<div id="navigation">
+  <button id="back-btn">Back</button>
+  <div id="progress-text"></div>
+  <button id="next-btn">Next</button>
+</div>
+
+<script>
+const vocabData = [
+  {
+    "word": "آسایش",
+    "correct": "comfort",
+    "distractors": ["make up", "refine"],
+    "farsiContext": "فراهم کردن آسایش و امکانات رفاهی کامل برای گردشگران در اقامتگاه‌های بومگردی باعث می‌شود تجربه سفر برای آنان خاطره‌انگیز و دلپذیر باشد",
+    "englishContext": "Providing complete comfort and welfare facilities for tourists in ecolodges makes their travel experience memorable and pleasant",
+    "audio": "01.wav",
+    "multipleChoice": [
+      {
+        "question": "What is a main benefit of providing comfort in ecolodges?",
+        "options": [
+          { "answer": "It makes tourists’ travel experience enjoyable and relaxing", "correct": false },
+          { "answer": "It makes tourists’ travel experience memorable and pleasant", "correct": true },
+          { "answer": "It makes tourists’ travel experience peaceful and satisfying", "correct": false }
+        ]
+      }
+    ]
+  },
+  {
+    "word": "آگاهی",
+    "correct": "knowledge, awareness",
+    "distractors": ["subconscious", "understanding"],
+    "farsiContext": "افزایش آگاهی مردم محلی درباره اهمیت حفاظت از محیط طبیعی و حفظ گونه‌های گیاهی و حیوانی می‌تواند گردشگری پایدار را توسعه دهد",
+    "englishContext": "Increasing local people’s awareness about the importance of protecting nature and preserving plant and animal species can promote sustainable tourism",
+    "audio": "02.wav",
+    "multipleChoice": [
+      {
+        "question": "How can local awareness about nature influence tourism?",
+        "options": [
+          { "answer": "It can promote sustainable tourism in local areas", "correct": true },
+          { "answer": "It can support tourism while encouraging animal welfare", "correct": false },
+          { "answer": "It can increase local participation in environmental activities", "correct": false }
+        ]
+      }
+    ]
+  },
+  {
+    "word": "ارزشمند",
+    "correct": "valuable",
+    "distractors": ["appreciation", "important"],
+    "farsiContext": "بافت تاریخی و فرهنگی روستاها و خانه‌های سنتی آن‌ها یکی از ارزشمندترین دارایی‌هایی است که گردشگران باید از نزدیک تجربه و مشاهده کنند",
+    "englishContext": "The historical and cultural fabric of villages and their traditional houses is one of the most valuable assets that tourists should experience and observe closely",
+    "audio": "03.wav",
+    "multipleChoice": [
+      {
+        "question": "How is the historical and cultural fabric of villages defined in the sentence?",
+        "options": [
+          { "answer": "As a symbol of cultural heritage and traditional architecture", "correct": false },
+          { "answer": "As one of the most valuable assets that tourists should experience and observe closely", "correct": true },
+          { "answer": "As a part of the local lifestyle and village identity", "correct": false }
+        ]
+      }
+    ]
+  },
+  {
+    "word": "اشتغالزایی",
+    "correct": "job creation",
+    "distractors": ["business development", "economic reform"],
+    "farsiContext": "توسعه صنعت بومگردی و گردشگری در مناطق دورافتاده می‌تواند زمینه اشتغالزایی جوانان و کاهش مهاجرت آن‌ها به شهرهای بزرگ را فراهم کند",
+    "englishContext": "Developing the ecolodge and tourism industry in remote areas can create employment opportunities for youth and reduce their migration to big cities",
+    "audio": "04.wav",
+    "multipleChoice": [
+      {
+        "question": "What is one effect of developing tourism in remote areas?",
+        "options": [
+          { "answer": "It creates new jobs and supports youth and community growth", "correct": false },
+          { "answer": "It provides employment and strengthens youth development locally", "correct": false },
+          { "answer": "It creates employment opportunities and reduces youth migration", "correct": true }
+        ]
+      }
+    ]
+  },
+  {
+    "word": "افتتاح",
+    "correct": "grand opening",
+    "distractors": ["celebration", "construction"],
+    "farsiContext": "افتتاح یک اقامتگاه بومگردی یا کاروانسرای بازسازی‌شده در یک روستای کوچک، فرصت اقتصادی تازه‌ای برای اهالی محلی و اصناف ایجاد می‌کند",
+    "englishContext": "The grand opening of an ecolodge or a restored caravanserai in a small village creates a new economic opportunity for locals and guilds",
+    "audio": "05.wav",
+    "multipleChoice": [
+      {
+        "question": "What would be the impact of the grand opening of an ecolodge or caravanserai?",
+        "options": [
+          { "answer": "It creates employment opportunities for local communities and guilds", "correct": false },
+          { "answer": "It provides limited economic opportunities for locals and traditional guilds", "correct": false },
+          { "answer": "It creates new economic opportunities for locals and guilds in the village", "correct": true }
+        ]
+      }
+    ]
+  },
+{
+  "word": "اقامتگاه بومگردی",
+  "correct": "ecolodge",
+  "distractors": ["guesthouse", "rural inn"],
+  "farsiContext": "اقامت در اقامتگاه بومگردی به گردشگران این امکان را می‌دهد که با سبک زندگی سنتی، غذاهای محلی و فعالیت‌های روزمره مردم روستا آشنا شوند",
+  "englishContext": "Staying in an ecolodge allows tourists to get familiar with the traditional lifestyle, local food, and daily activities of village people",
+  "audio": "06.wav",
+  "multipleChoice": [
+    {
+      "question": "What does staying in an ecolodge allow tourists to do?",
+      "options": [
+        { "answer": "To experience traditional life, taste local food, and participate in daily village routines", "correct": false },
+        { "answer": "To observe traditional lifestyle, local cuisine, and village activities", "correct": false },
+        { "answer": "To get familiar with traditional lifestyle, local food, and village activities", "correct": true }
+      ]
+    }
+  ]
+},
+{
+  "word": "اقصی نقاط",
+  "correct": "all around",
+  "distractors": ["different points", "across borders"],
+  "farsiContext": "گردشگری روستایی و طبیعت‌گردی باعث شده تا درآمد حاصل از سفر گردشگران به مردم اقصی نقاط کشور نیز برسد و توسعه اقتصادی عادلانه ایجاد شود",
+  "englishContext": "Rural and nature tourism ensures that the income from tourist trips reaches people all around the country, creating fair economic development",
+  "audio": "07.wav",
+  "multipleChoice": [
+    {
+      "question": "How does rural and nature tourism affect income?",
+      "options": [
+        { "answer": "Income spreads to businesses across the country, creating economic growth", "correct": false },
+        { "answer": "Income reaches people all around the country, creating fair development", "correct": true },
+        { "answer": "Income distributed among local people nationwide, supporting fair economic growth", "correct": false }
+      ]
+    }
+  ]
+},
+{
+  "word": "اماکن متبرکه",
+  "correct": "sacred places",
+  "distractors": ["historic monuments", "religious centers"],
+  "farsiContext": "بازدید از اماکن متبرکه و حرم‌های مقدس برای زائران تجربه‌ای معنوی و فرهنگی فراهم می‌کند که ارتباط عمیقی با تاریخ و دین ایران ایجاد می‌کند",
+  "englishContext": "Visiting sacred places and holy shrines provides pilgrims with a spiritual and cultural experience that creates a deep connection with Iran's history and religion",
+  "audio": "08.wav",
+  "multipleChoice": [
+    {
+      "question": "Visiting these sites provides pilgrims with ...",
+      "options": [
+        { "answer": "A chance to enjoy a deep spiritual connection with holy figures", "correct": false },
+        { "answer": "An opportunity to gain historical and spiritual understanding in religious sites", "correct": false },
+        { "answer": "A spiritual and cultural experience in holy sites", "correct": true }
+      ]
+    }
+  ]
+},
+{
+  "word": "بافت",
+  "correct": "fabric, context, texture",
+  "distractors": ["infrastructure, construction", "pattern, decoration"],
+  "farsiContext": "حفظ بافت تاریخی و معماری سنتی روستاها باعث می‌شود گردشگران بتوانند تجربه‌ای واقعی از زندگی گذشتگان و آداب و رسوم آنان داشته باشند",
+  "englishContext": "Preserving the historical and traditional architectural fabric of villages allows tourists to have a real experience of their ancestors’ life and customs",
+  "audio": "09.wav",
+  "multipleChoice": [
+    {
+      "question": "Why is preserving village architecture important?",
+      "options": [
+        { "answer": "Tourists can explore their ancestors’ construction techniques", "correct": false },
+        { "answer": "Tourists can appreciate the beauty of traditional village structures", "correct": false },
+        { "answer": "Tourists can experience their ancestors’ life and customs closely", "correct": true }
+      ]
+    }
+  ]
+},
+{
+  "word": "بدل شدن",
+  "correct": "to turn into",
+  "distractors": ["to be tranfered ", "to become part of"],
+  "farsiContext": "برخی از خانه‌ها و عمارت‌های قدیمی در روستاها به اقامتگاه‌های بومگردی بدل شده‌اند تا مسافران در محیطی سنتی و آرام اقامت کنند",
+  "englishContext": "Some old houses and mansions in villages have turned into ecolodges so travelers can stay in a traditional and peaceful environment",
+  "audio": "10.wav",
+  "multipleChoice": [
+    {
+      "question": "How are old houses sometimes used in villages?",
+      "options": [
+        { "answer": "They have been converted into ecolodges with luxury facilities", "correct": false },
+        { "answer": "They have been adapted into ecolodges for tourists seeking modern comforts", "correct": false },
+        { "answer": "They have turned into ecolodges for traditional and peaceful stays", "correct": true }
+      ]
+    }
+  ]
+},
+{
+  "word": "بز",
+  "correct": "goat",
+  "distractors": ["sheep", "cow"],
+  "farsiContext": "گردشگران در برخی روستاهای کویری می‌توانند مشاهده کنند که اهالی چگونه بزها را دوشیده و محصولات محلی را برای مصرف یا فروش آماده می‌کنند",
+  "englishContext": "Tourists in some desert villages can see how locals milk goats and prepare local products for consumption or sale",
+  "audio": "11.wav",
+  "multipleChoice": [
+    {
+      "question": "What can tourists observe in some desert villages?",
+      "options": [
+        { "answer": "How villagers produce local food and milk animals daily", "correct": false },
+        { "answer": "How locals prepare local products and manage small farms", "correct": false },
+        { "answer": "How locals milk goats and prepare local products carefully", "correct": true }
+      ]
+    }
+  ]
+},
+{
+  "word": "بی‌نظیر",
+  "correct": "unique",
+  "distractors": ["rare", "beautiful"],
+  "farsiContext": "تجربه گشت‌وگذار در بیابان‌های ایران و تماشای طلوع و غروب خورشید در فضای بکر و آرام، برای گردشگران یک تجربه بی‌نظیر و فراموش‌نشدنی است",
+  "englishContext": "Touring Iran’s deserts and watching the sunrise and sunset in untouched peaceful spaces is a unique and unforgettable experience for tourists",
+  "audio": "12.wav",
+  "multipleChoice": [
+    {
+      "question": "What makes touring Iran’s deserts unique?",
+      "options": [
+        { "answer": "Observing local lifestyle and daily routines in desert villages", "correct": false },
+        { "answer": "Watching sunrise and sunset in untouched peaceful areas", "correct": true },
+        { "answer": "Visiting desert landmarks and traditional sacred places nearby", "correct": false }
+      ]
+    }
+  ]
+},
+{
+  "word": "پر‌ازدحام",
+  "correct": "over-crowded",
+  "distractors": ["full of crimes", "noisy"],
+  "farsiContext": "خیابان‌ها و مسیرهای اطراف حرم امام رضا در ایام زیارتی بسیار پر‌ازدحام می‌شوند و عبور و مرور برای افراد و خودروها تقریباً غیرممکن است",
+  "englishContext": "Streets and routes around Imam Reza Shrine become over-crowded during pilgrimage times, making passage almost impossible for people and cars",
+  "audio": "13.wav",
+  "multipleChoice": [
+    {
+      "question": "What happens to the streets near Imam Reza Shrine during pilgrimage days?",
+      "options": [
+        { "answer": "They become crowded due to increased tourist trips in peak seasons", "correct": false },
+        { "answer": "They become over-crowded by pilgrims, making passage almost impossible", "correct": true },
+        { "answer": "They host festivals and ceremonies that gather people from across the country", "correct": false }
+      ]
+    }
+  ]
+},
+{
+  "word": "تجملات",
+  "correct": "luxuries",
+  "distractors": ["comforts", "facilities"],
+  "farsiContext": "بسیاری از گردشگران به جای استفاده از تجملات و امکانات لوکس، ترجیح می‌دهند آرامش و زیبایی طبیعی روستاها و محیط‌های بکر را تجربه کنند",
+  "englishContext": "Many tourists prefer to experience the peace and natural beauty of villages rather than using luxuries and upscale facilities",
+  "audio": "14.wav",
+  "multipleChoice": [
+    {
+      "question": "Why do many tourists prefer village tourism over luxury hotels?",
+      "options": [
+        { "answer": "They enjoy the peace and natural beauty of rural areas", "correct": true },
+        { "answer": "They choose quiet and culturally rich locations away from urban noise", "correct": false },
+        { "answer": "They choose urban attractions for entertainment and shopping", "correct": false }
+      ]
+    }
+  ]
+},
+{
+  "word": "ترغیب",
+  "correct": "encouragement, persuasion",
+  "distractors": ["support", "motivation"],
+  "farsiContext": "دولت و سازمان‌های محلی باید مردم و به ویژه جوانان را به فعالیت در صنعت گردشگری و ارائه خدمات مطلوب به مسافران ترغیب کنند",
+  "englishContext": "Government and local organizations should encourage people, especially youth, to work in tourism and provide quality services to travelers",
+  "audio": "15.wav",
+  "multipleChoice": [
+    {
+      "question": "How should government and local organizations encourage people to work in tourism?",
+      "options": [
+        { "answer": "By motivating locals to participate in tourism and hospitality activities", "correct": false },
+        { "answer": "By encouraging people, especially youth, to provide quality services", "correct": true },
+        { "answer": "By persuading communities to work in tourism and cultural services", "correct": false }
+      ]
+    }
+  ]
+},
+  {
+  "word": "چیدن (میوه، گل، ...)",
+  "correct": "to pick (fruit, flower…)",
+  "distractors": ["to set up table", "to organize things)"],
+  "farsiContext": "گردشگران می‌توانند در باغ‌های روستایی میوه‌ها و گل‌های محلی را چیدن تجربه کنند و با روش‌های کشاورزی سنتی و فرهنگ غذایی منطقه آشنا شوند",
+  "englishContext": "Tourists can experience picking local fruits and flowers in village gardens and learn about traditional agriculture and regional food culture",
+  "audio": "16.wav",
+  "multipleChoice": [
+    {
+      "question": "What activity can tourists do in village gardens?",
+      "options": [
+        { "answer": "Participate in picking fruits with the guidance of a traditional farmer and observe local methods", "correct": false },
+        { "answer": "Pick local fruits and flowers and learn about traditional practices", "correct": true },
+        { "answer": "Collect fruits and flowers while observing local traditions", "correct": false }
+      ]
+    }
+  ]
+},
+{
+  "word": "حرم",
+  "correct": "shrine",
+  "distractors": ["mosque", "temple"],
+  "farsiContext": "به اعتقاد شیعیان زیارت حرم امام رضا و حرم حضرت معصومه برای میلیون‌ها زائر داخلی و خارجی تجربه‌ای معنوی، فرهنگی و آموزنده به همراه دارد",
+  "englishContext": "Visiting Imam Reza and Hazrat Masoumeh shrines offers millions of domestic and foreign pilgrims a spiritual, cultural, and educational experience",
+  "audio": "17.wav",
+  "multipleChoice": [
+    {
+      "question": "Why do visitors go to Imam Reza and Hazrat Masoumeh shrines?",
+      "options": [
+        { "answer": "To gain cultural, spiritual, and historical understanding in shrines", "correct": false },
+        { "answer": "To explore the historical architecture of the shrines", "correct": false },
+        { "answer": "To experience spiritual, cultural, and educational engagement", "correct": true }
+      ]
+    }
+  ]
+},
+{
+  "word": "خانه مسافر",
+  "correct": "Iranian equivalent of Airbnb",
+  "distractors": ["guesthouse", "hostel"],
+  "farsiContext": "برخی از عمارت‌های تاریخی در مسیر زیارتی به خانه مسافر تبدیل شده‌اند تا زائران بتوانند در محیطی سنتی و نزدیک به حرم اقامت کنند و فرهنگ محلی را تجربه کنند",
+  "englishContext": "Some historical mansions along pilgrimage routes have been converted into guesthouses so pilgrims can stay close to shrines and experience local culture",
+  "audio": "18.wav",
+  "multipleChoice": [
+    {
+      "question": "What was said about خانه مسافر?",
+      "options": [
+        { "answer": "Restored mansions for accommodation close to cultural centers", "correct": false },
+        { "answer": "Some historical mansions were turned into guesthouses for pilgrims", "correct": true },
+        { "answer": "They are traditional shrines for worship", "correct": false }
+      ]
+    }
+  ]
+},
+{
+  "word": "درجه‌بندی کردن",
+  "correct": "to rate, to classify",
+  "distractors": ["to get a higher rank, to promote", "to evaluate, to appraise"],
+  "farsiContext": "وزارتخانه میراث فرهنگی وظیفه دارد اقامتگاه‌ها و خدمات گردشگری را درجه‌بندی کند تا استانداردها و کیفیت خدمات برای گردشگران حفظ شود",
+  "englishContext": "The Ministry of Cultural Heritage is responsible for rating and classifying accommodation and tourism services to maintain standards and quality for tourists",
+  "audio": "19.wav",
+  "multipleChoice": [
+    {
+      "question": "What is the Ministry of Cultural Heritage responsible for?",
+      "options": [
+        { "answer": "Rating and classifying accommodation and tourism services", "correct": true },
+        { "answer": "Supervising tourism services and cultural heritage preservation", "correct": false },
+        { "answer": "Managing standards and classification of tourism facilities", "correct": false }
+      ]
+    }
+  ]
+},
+{
+  "word": "درخور",
+  "correct": "appropriate",
+  "distractors": ["edible", "exclusive"],
+  "farsiContext": "ارائه خدمات درخور شأن و نیازهای گردشگران باعث افزایش رضایت آنان و تجربه‌ای خاطره‌انگیز از سفرهای فرهنگی و مذهبی می‌شود",
+  "englishContext": "Providing services appropriate to the status and needs of tourists increases satisfaction and offers a memorable cultural and religious travel experience",
+  "audio": "20.wav",
+  "multipleChoice": [
+    {
+      "question": "How does appropriate service affect tourism?",
+      "options": [
+        { "answer": "It provides higher accommodation and ensures enjoyable tourism visits", "correct": false },
+        { "answer": "It improves tourists’ satisfaction and enhances cultural orientation", "correct": false },
+        { "answer": "It increases satisfaction and offers memorable travel experiences", "correct": true }
+      ]
+    }
+  ]
+},
+  {
+  "word": "دم",
+  "correct": "instant, second",
+  "distractors": ["following", "continuous"],
+  "farsiContext": "هر دم که گردشگران وارد روستاها می‌شوند، فرصت‌های اقتصادی و فرهنگی جدیدی برای مردم محلی ایجاد می‌شود و بازارهای بومی رونق می‌گیرد",
+  "englishContext": "Every instant tourists enter villages, new economic and cultural opportunities arise for local people and local markets thrive",
+  "audio": "21.wav",
+  "multipleChoice": [
+    {
+      "question": "What happens every instant tourists enter villages?",
+      "options": [
+        { "answer": "Many lucrative opportunities for cultural and economic development emerge", "correct": false },
+        { "answer": "Local markets and communities quickly benefit from tourist arrivals", "correct": false },
+        { "answer": "New economic and cultural opportunities arise for local communities", "correct": true }
+      ]
+    }
+  ]
+},
+{
+  "word": "دنج",
+  "correct": "cozy (place)",
+  "distractors": ["trreasure", "crowded"],
+  "farsiContext": "اقامتگاه‌های دنج و کوچک در دل طبیعت باعث می‌شوند گردشگران بتوانند ساعات آرامش‌بخشی را دور از هیاهو و شلوغی شهر تجربه کنند",
+  "englishContext": "Cozy small lodges in nature allow tourists to enjoy peaceful hours away from the hustle and bustle of cities",
+  "audio": "22.wav",
+  "multipleChoice": [
+    {
+      "question": "What is the benefit of cozy lodges in nature?",
+      "options": [
+        { "answer": "Tourists experience calm and quiet in natural village settings", "correct": false },
+        { "answer": "Tourists can enjoy peaceful hours away from cities and noise", "correct": true },
+        { "answer": "Tourists spend time in luxury hotels in urban areas", "correct": false }
+      ]
+    }
+  ]
+},
+{
+  "word": "دوشیدن",
+  "correct": "to milk",
+  "distractors": ["to feed", "to herd"],
+  "farsiContext": "گردشگران می‌توانند در روستاهای کویری کشاورزان را در حال دوشیدن بز مشاهده کنند و با شیوه زندگی سنتی و تولید محصولات محلی آشنا شوند",
+  "englishContext": "Tourists can watch farmers milking goats in desert villages and get familiar with traditional lifestyle and local product production",
+  "audio": "23.wav",
+  "multipleChoice": [
+    {
+      "question": "What can tourists learn by watching farmers milking goats?",
+      "options": [
+        { "answer": "Local agricultural practices and village daily routines", "correct": false },
+        { "answer": "Daily life and production of local foods in villages", "correct": false },
+        { "answer": "Traditional lifestyle and local product preparation methods", "correct": true }
+      ]
+    }
+  ]
+},
+{
+  "word": "ذهن",
+  "correct": "mind, memory",
+  "distractors": ["thinking", "soul"],
+  "farsiContext": "تجربه زندگی در محیط‌های بومگردی و مشاهده فعالیت‌های روزمره مردم محلی باعث می‌شود ذهن گردشگران با فرهنگ و آداب و رسوم بومی آشنا شود",
+  "englishContext": "Experiencing life in ecolodges and observing daily local activities allows tourists’ minds to become acquainted with local culture and customs",
+  "audio": "24.wav",
+  "multipleChoice": [
+    {
+      "question": "How does staying in ecolodges affect tourists’ minds?",
+      "options": [
+        { "answer": "It allows them to become acquainted with local culture and customs", "correct": true },
+        { "answer": "It helps them understand local traditions and nomadic life", "correct": false },
+        { "answer": "It enables observing daily practices and cultural habits closely", "correct": false }
+      ]
+    }
+  ]
+},
+{
+  "word": "زائر",
+  "correct": "pilgrim",
+  "distractors": ["visitor", "traveler"],
+  "farsiContext": "میلیون‌ها زائر هر سال به اماکن متبرکه و حرم‌های مقدس ایران سفر می‌کنند تا هم معنویت و هم تجربه فرهنگی کسب کنند",
+  "englishContext": "Millions of pilgrims travel to Iran's sacred places and shrines each year to gain both spiritual and cultural experiences",
+  "audio": "25.wav",
+  "multipleChoice": [
+    {
+      "question": "Why do millions of pilgrims travel to Iran’s sacred places each year?",
+      "options": [
+        { "answer": "To gain knowledge about architecture and local history", "correct": false },
+        { "answer": "To participate in shopping and entertainment", "correct": false },
+        { "answer": "To gain both spiritual and cultural experiences", "correct": true }
+      ]
+    }
+  ]
+},
+  {
+    "word": "زنده کردن",
+    "correct": "to revive",
+    "distractors": ["to resuscitate", "to rejuvenate"],
+    "farsiContext": "بازسازی و احیای کاروانسراها و عمارت‌های تاریخی می‌تواند سنت‌های فرهنگی و تاریخی منطقه را دوباره زنده کند",
+    "englishContext": "Restoring and reviving caravansaries and historic mansions can revive the cultural and historical traditions of the region",
+    "audio": "26.wav",
+    "multipleChoice": [
+      {
+        "question": "How can restoring caravansaries affect villages?",
+        "options": [
+          { "answer": "It revives cultural and historical traditions in local communities", "correct": true },
+          { "answer": "It restores historical buildings and strengthens cultural heritage", "correct": false },
+          { "answer": "It preserves traditions while providing educational tourism experiences", "correct": false }
+        ]
+      }
+    ]
+  },
+  {
+    "word": "زیربنا",
+    "correct": "foundation",
+    "distractors": ["structure", "resource"],
+    "farsiContext": "فراهم کردن زیربناهای مناسب، از جمله جاده‌ها، هتل‌ها و مسیرهای دسترسی، برای توسعه پایدار گردشگری در مناطق روستایی ضروری است",
+    "englishContext": "Providing proper foundations, including roads, hotels, and access paths, is essential for sustainable tourism development in rural areas",
+    "audio": "27.wav",
+    "multipleChoice": [
+      {
+        "question": "What are proper foundations for sustainable tourism?",
+        "options": [
+          { "answer": "Infrastructure including rest areas, accommodations, and pathways", "correct": false },
+          { "answer": "Transportation, lodging, and paths for tourist accessibility", "correct": false },
+          { "answer": "Roads, hotels, and access paths in rural areas", "correct": true }
+        ]
+      }
+    ]
+  },
+  {
+    "word": "سوق پیدا کردن",
+    "correct": "to shift",
+    "distractors": ["to attract", "to change"],
+    "farsiContext": "برنامه‌ریزی و تبلیغات درست می‌تواند باعث سوق پیدا کردن گردشگران به استفاده از خدمات محلی و خرید صنایع دستی شود",
+    "englishContext": "Proper planning and advertising can shift tourists toward using local services and purchasing handicrafts",
+    "audio": "28.wav",
+    "multipleChoice": [
+      {
+        "question": "How can planning and advertising influence tourists?",
+        "options": [
+          { "answer": "It guides tourists to prefer local products and traditional markets", "correct": false },
+          { "answer": "It encourages tourists to support local businesses and crafts", "correct": false },
+          { "answer": "It can shift them toward using local services and buying handicrafts", "correct": true }
+        ]
+      }
+    ]
+  },
+  {
+    "word": "صنف / اصناف",
+    "correct": "guild(s)",
+    "distractors": ["communities", "labor unions"],
+    "farsiContext": "رونق گردشگری موجب شده اصناف و کسب‌وکارهای محلی درآمد بیشتری داشته باشند و فرصت‌های اقتصادی پایدار ایجاد شود",
+    "englishContext": "Tourism growth has increased income for guilds and local businesses, creating sustainable economic opportunities",
+    "audio": "29.wav",
+    "multipleChoice": [
+      {
+        "question": "How has tourism growth affected guilds?",
+        "options": [
+          { "answer": "It supports local businesses and enhances guild revenue opportunities", "correct": false },
+          { "answer": "It strengthens guilds’ businesses and expands economic benefits", "correct": false },
+          { "answer": "It has increased income and created sustainable opportunities", "correct": true }
+        ]
+      }
+    ]
+  },
+  {
+    "word": "عادلانه",
+    "correct": "fairly",
+    "distractors": ["generously", "equally"],
+    "farsiContext": "ارائه خدمات اقامتی و گردشگری باید به‌صورت عادلانه باشد تا همه مسافران بدون تبعیض از امکانات بهره‌مند شوند",
+    "englishContext": "Providing accommodation and tourism services fairly ensures all travelers can benefit from facilities without discrimination",
+    "audio": "30.wav",
+    "multipleChoice": [
+      {
+        "question": "How can services be provided fairly?",
+        "options": [
+          { "answer": "Providing accommodation and services equally for all tourists", "correct": false },
+          { "answer": "Ensuring all travelers benefit from facilities without discrimination", "correct": true },
+          { "answer": "Making tourism facilities available fairly to every visitor", "correct": false }
+        ]
+      }
+    ]
+  },
+  {
+    "word": "عاید شدن",
+    "correct": "to be earned",
+    "distractors": ["to generate", "to acquire"],
+    "farsiContext": "در اثر درآمد حاصل از ورود گردشگران داخلی و خارجی به کشور، مبلغ قابل‌توجهی عاید اصناف و اقتصاد محلی شد",
+    "englishContext": "Due to the revenue from domestic and foreign tourists, a significant amount was earned by local guilds and the local economy",
+    "audio": "31.wav",
+    "multipleChoice": [
+      {
+        "question": "What can be earned from tourism?",
+        "options": [
+          { "answer": "Considerable income for local communities and businesses", "correct": false },
+          { "answer": "Substantial economic benefits for guilds and local markets", "correct": false },
+          { "answer": "Significant revenue for local guilds and the local economy", "correct": true }
+        ]
+      }
+    ]
+  },
+  {
+    "word": "عمارت",
+    "correct": "building",
+    "distractors": ["embassy", "structure"],
+    "farsiContext": "بازسازی عمارت‌های تاریخی و تبدیل آن‌ها به مکان‌های اقامتی و فرهنگی، تجربه‌ای جذاب و آموزنده برای گردشگران فراهم می‌کند",
+    "englishContext": "Restoring historic buildings and converting them into accommodation and cultural spaces provides tourists with an engaging and educational experience",
+    "audio": "32.wav",
+    "multipleChoice": [
+      {
+        "question": "What do tourists experience in historical mansions converted into cultural lodgings?",
+        "options": [
+          { "answer": "A peaceful and immersive stay in nature", "correct": false },
+          { "answer": "A unique cultural and historical experience", "correct": false },
+          { "answer": "A fun and educational experience", "correct": true }
+        ]
+      }
+    ]
+  },
+  {
+    "word": "قطب",
+    "correct": "hub,pole",
+    "distractors": ["junction", "axis"],
+    "farsiContext": "برخی مناطق بومگردی و گردشگری مذهبی توانسته‌اند به قطب‌های مهم گردشگری در ایران تبدیل شوند و توجه گردشگران را جلب کنند",
+    "englishContext": "Some ecolodge areas and religious tourism sites have become important hubs in Iran, attracting tourists’ attention",
+    "audio": "33.wav",
+    "multipleChoice": [
+      {
+        "question": "What have some ecotourism and religious tourism areas in Iran achieved?",
+        "options": [
+          { "answer": "They are mostly used for local farming and agriculture", "correct": false },
+          { "answer": "They have become major tourist hubs attracting visitors", "correct": true },
+          { "answer": "They have been converted into museums and galleries", "correct": false }
+        ]
+      }
+    ]
+  },
+  {
+    "word": "کاروانسرا",
+    "correct": "traditional inn, caravanserai",
+    "distractors": ["guesthouse", "hotel"],
+    "farsiContext": "بازدید از کاروانسراهای تاریخی و اقامت کوتاه در آن‌ها، تجربه‌ای سنتی و ملموس از سفرهای گذشته فراهم می‌کند",
+    "englishContext": "Visiting historic caravansaries and staying shortly provides a tangible traditional travel experience from the past",
+    "audio": "34.wav",
+    "multipleChoice": [
+      {
+        "question": "Why do people visit historic caravansaries?",
+        "options": [
+          { "answer": "To enjoy historical and cultural lodging experiences", "correct": false },
+          { "answer": "To experience tangible traditional travel from the past", "correct": true },
+          { "answer": "To understand traditional accommodation and village life", "correct": false }
+        ]
+      }
+    ]
+  },
+  {
+    "word": "کاسب",
+    "correct": "shopkeeper, tradesman",
+    "distractors": ["business", "middleman"],
+    "farsiContext": "رونق گردشگری موجب شده کاسب‌ها و فروشندگان محلی فرصت‌های اقتصادی بیشتری پیدا کنند و محصولات بومی خود را به گردشگران عرضه کنند",
+    "englishContext": "Tourism growth has provided shopkeepers and local vendors with more economic opportunities to offer their local products to tourists",
+    "audio": "35.wav",
+    "multipleChoice": [
+      {
+        "question": "How has tourism affected shopkeepers and tradesmen?",
+        "options": [
+          { "answer": "Increased economic possibilities for local shops and vendors", "correct": false },
+          { "answer": "Provided more opportunities to sell local products to tourists", "correct": true },
+          { "answer": "Created chances for traders to engage with visiting tourists", "correct": false }
+        ]
+      }
+    ]
+  },
+  {
+    "word": "گام برداشتن",
+    "correct": "to take steps",
+    "distractors": ["to lift", "to withdraw"],
+    "farsiContext": "دولت و نهادهای مسئول باید در جهت توسعه گردشگری پایدار و حفاظت از محیط زیست گام برداشتن و برنامه‌ریزی‌های لازم را انجام دهند",
+    "englishContext": "Government and responsible organizations must take steps toward sustainable tourism development and environmental protection",
+    "audio": "36.wav",
+    "multipleChoice": [
+      {
+        "question": "What must government and organizations do for sustainable tourism?",
+        "options": [
+          { "answer": "Promote sustainable practices and support local communities", "correct": false },
+          { "answer": "Implement measures for conservation and economic growth", "correct": false },
+          { "answer": "Take steps toward sustainable tourism and environmental protection", "correct": true }
+        ]
+      }
+    ]
+  },
+  {
+    "word": "گذشتگان",
+    "correct": "ancestors",
+    "distractors": ["past periods", "decessed"],
+    "farsiContext": "زندگی و آداب و رسوم گذشتگان هنوز هم از طریق بافت سنتی روستاها و ساختمان‌های تاریخی برای گردشگران گویا است",
+    "englishContext": "The life, customs, and traditions of ancestors are still evident in the traditional fabric of villages and historic buildings for tourists",
+    "audio": "37.wav",
+    "multipleChoice": [
+      {
+        "question": "How is the life and customs of the past conveyed to tourists?",
+        "options": [
+          { "answer": "Through preservation of historical villages", "correct": false },
+          { "answer": "Through modern museums and urban exhibitions", "correct": false },
+          { "answer": "Through the traditional layout of villages and historical buildings", "correct": true }
+        ]
+      }
+    ]
+  },
+  {
+    "word": "گویا بودن",
+    "correct": "to tell, to show, to be clear",
+    "distractors": ["provided that", "to present"],
+    "farsiContext": "استفاده از تابلوها، راهنماها و راهنمای صوتی در مکان‌های تاریخی باعث گویا بودن اطلاعات برای بازدیدکنندگان و گردشگران می‌شود",
+    "englishContext": "Using signs, guides, and audio guides in historical sites makes information clear for visitors and tourists",
+    "audio": "38.wav",
+    "multipleChoice": [
+      {
+        "question": "How can historical sites make information clear for visitors?",
+        "options": [
+          { "answer": "Making cultural and historical knowledge accessible with guides", "correct": false },
+          { "answer": "Using signs, guides, and audio guides in historical sites", "correct": true },
+          { "answer": "Providing clear explanations through guides and informative signs", "correct": false }
+        ]
+      }
+    ]
+  },
+  {
+    "word": "مطلوب",
+    "correct": "desirable",
+    "distractors": ["moisture", "humidity"],
+    "farsiContext": "ایجاد محیط‌های آرام و دنج در مناطق گردشگری باعث می‌شود تجربه سفر برای گردشگران مطلوب و خاطره‌انگیز باشد",
+    "englishContext": "Creating calm and cozy environments in tourist areas makes the travel experience desirable and memorable for tourists",
+    "audio": "39.wav",
+    "multipleChoice": [
+      {
+        "question": "How can tourist areas become desirable?",
+        "options": [
+          { "answer": "Providing peaceful and attractive surroundings for tourists", "correct": false },
+          { "answer": "Creating calm and cozy environments for visitors to enjoy", "correct": true },
+          { "answer": "Ensuring relaxing and comfortable spaces in tourism areas", "correct": false }
+        ]
+      }
+    ]
+  },
+  {
+    "word": "مقبره",
+    "correct": "tomb",
+    "distractors": ["temple", "shrine"],
+    "farsiContext": "بازدید از مقبره بزرگان دینی و تاریخی برای بسیاری از گردشگران تجربه‌ای فرهنگی، معنوی و آموزنده به همراه دارد",
+    "englishContext": "Visiting tombs of religious and historical figures provides many tourists with a cultural, spiritual, and educational experience",
+    "audio": "40.wav",
+    "multipleChoice": [
+      {
+        "question": "Why do tourists visit tombs of religious and historical figures?",
+        "options": [
+          { "answer": "To experience spiritual and historical learning in tombs", "correct": false },
+          { "answer": "For cultural, spiritual, and educational experiences in the site", "correct": true },
+          { "answer": "To gain educational and cultural understanding of history", "correct": false }
+        ]
+      }
+    ]
+  },
+  {
+    "word": "مقدس",
+    "correct": "holy, sacred",
+    "distractors": ["divinity", "blessing"],
+    "farsiContext": "احترام به فضاهای مقدس و رعایت قوانین رفتاری در حرم‌ها از اصول اساسی گردشگری زیارتی و مذهبی است",
+    "englishContext": "Respecting sacred spaces and observing behavioral rules in shrines are essential principles of religious tourism",
+    "audio": "41.wav",
+    "multipleChoice": [
+      {
+        "question": "What is essential for religious tourism?",
+        "options": [
+          { "answer": "Following main principles of religion and sacred site regulations", "correct": false },
+          { "answer": "Maintaining proper behavior and respect to pilgrims", "correct": false },
+          { "answer": "Respecting sacred spaces and observing behavioral rules", "correct": true }
+        ]
+      }
+    ]
+  },
+  {
+    "word": "مقررات",
+    "correct": "regulations",
+    "distractors": ["appointment", "assignment"],
+    "farsiContext": "رعایت مقررات و قوانین محلی و مذهبی برای حفظ امنیت و نظم در اماکن گردشگری ضروری و الزامی است",
+    "englishContext": "Following local and religious regulations is essential to maintain safety and order in tourist areas",
+    "audio": "42.wav",
+    "multipleChoice": [
+      {
+        "question": "Why follow local and religious regulations?",
+        "options": [
+          { "answer": "To keep religious tourist sites safe for pilgrims", "correct": false },
+          { "answer": "To maintain safety and order in tourist areas and shrines", "correct": true },
+          { "answer": "To ensure secure and well-organized visits for religious tours", "correct": false }
+        ]
+      }
+    ]
+  },
+  {
+    "word": "ملزم بودن (به)",
+    "correct": "to be required to",
+    "distractors": ["necessity", "to mandate"],
+    "farsiContext": "تمامی گردشگران و زائران ملزم بودن به احترام به فرهنگ، آیین‌ها و قوانین محلی هستند تا سفر ایمن و باکیفیتی داشته باشند",
+    "englishContext": "All tourists and pilgrims are required to respect the local culture, traditions, and rules to have a safe and quality trip",
+    "audio": "43.wav",
+    "multipleChoice": [
+      {
+        "question": "What are tourists and pilgrims required to do?",
+        "options": [
+          { "answer": "Respect local culture, traditions, and rules during visits", "correct": true },
+          { "answer": "Observe traditions and regulations while traveling in villages", "correct": false },
+          { "answer": "Follow customs and cultural norms in sacred and rural areas", "correct": false }
+        ]
+      }
+    ]
+  },
+  {
+    "word": "ملزومات",
+    "correct": "requirements, necessities",
+    "distractors": ["essential forces", "principles"],
+    "farsiContext": "فراهم کردن ملزومات اقامت و رفاه گردشگران در اقامتگاه‌ها و مسیرهای زیارتی از مسئولیت‌های اصلی مدیران گردشگری است",
+    "englishContext": "Providing the necessary requirements and facilities for tourist accommodation is a primary responsibility of tourism managers",
+    "audio": "44.wav",
+    "multipleChoice": [
+      {
+        "question": "What is a primary responsibility of tourism managers?",
+        "options": [
+          { "answer": "Maintaining essential services and resources for pilgrims", "correct": false },
+          { "answer": "Providing necessary requirements and facilities for accommodations", "correct": true },
+          { "answer": "Ensuring facilities and services meet tourists’ needs properly", "correct": false }
+        ]
+      }
+    ]
+  },
+  {
+    "word": "مهیا کردن",
+    "correct": "to provide",
+    "distractors": ["to accomplish", "to manifest"],
+    "farsiContext": "دولت و سازمان‌های محلی باید شرایط و امکانات لازم را مهیا کردن کنند تا سفر گردشگران راحت و بدون مشکل باشد",
+    "englishContext": "The government and local organizations must provide the necessary facilities so that tourists can travel comfortably and without problems",
+    "audio": "45.wav",
+    "multipleChoice": [
+      {
+        "question": "What should the government and local organizations do to help tourists?",
+        "options": [
+          { "answer": "Offer extra amenities for convenient and safe trips", "correct": false },
+          { "answer": "Ensure tourists’ travel is smooth by providing adequate on-the-road facilities", "correct": false },
+          { "answer": "Provide necessary facilities for comfortable and problem-free travel", "correct": true }
+        ]
+      }
+    ]
+  },
+  {
+    "word": "وزارتخانه میراث فرهنگی، صنایع دستی و گردشگری",
+    "correct": "Ministry of Cultural Heritage, Handicrafts and Tourism",
+    "distractors": ["Ministry of Tourism and Culture", "Ministry of Heritage and Arts"],
+    "farsiContext": "وزارتخانه میراث فرهنگی، صنایع دستی و گردشگری نقش کلیدی در مدیریت، حفاظت و توسعه گردشگری کشور دارد",
+    "englishContext": "The Ministry plays a key role in managing, protecting, and developing tourism in the country",
+    "audio": "46.wav",
+    "multipleChoice": [
+      {
+        "question": "What role does the Ministry of Cultural Heritage play?",
+        "options": [
+          { "answer": "Managing, protecting, and developing tourism in the country", "correct": true },
+          { "answer": "Supervising tourism, handicrafts, and cultural heritage nationwide", "correct": false },
+          { "answer": "Guiding tourism development and preserving historical sites", "correct": false }
+        ]
+      }
+    ]
+  },
+  {
+    "word": "وصف‌ناپذیر",
+    "correct": "indescribable, inexpressible",
+    "distractors": ["undeniable", "unacceptable"],
+    "farsiContext": "تجربه حضور در حرم‌های مقدس، مشاهده بافت تاریخی و تعامل با مردم محلی برای گردشگران احساسی وصف‌ناپذیر ایجاد می‌کند",
+    "englishContext": "Visiting sacred shrines, observing historical fabrics, and interacting with local people creates an indescribable feeling for tourists",
+    "audio": "47.wav",
+    "multipleChoice": [
+      {
+        "question": "What experience can sacred shrines and historical fabrics give?",
+        "options": [
+          { "answer": "An indescribable feeling through culture, history, and local interaction", "correct": true },
+          { "answer": "An undeniable experience combining heritage and local food", "correct": false },
+          { "answer": "A unique emotional and cultural connection with local people", "correct": false }
+        ]
+      }
+    ]
+  },
+  {
+    "word": "هیاهو",
+    "correct": "hustle and bustle, noise",
+    "distractors": ["noisy", "overpopulated"],
+    "farsiContext": "بسیاری از گردشگران به دنبال فرار از هیاهو و شلوغی شهرها هستند و ترجیح می‌دهند در روستاها و اقامتگاه‌های دنج آرامش بیابند",
+    "englishContext": "Many tourists seek to escape the hustle and bustle of cities and prefer to find peace in villages and cozy lodges",
+    "audio": "48.wav",
+    "multipleChoice": [
+      {
+        "question": "Why do tourists prefer villages over cities?",
+        "options": [
+          { "answer": "To experience less crowded environments and peaceful rural surroundings", "correct": false },
+          { "answer": "To stay far from the madding crowd of the metropolis", "correct": false },
+          { "answer": "To escape the hustle and bustle and enjoy peace in cozy lodges", "correct": true }
+        ]
+      }
+    ]
+  }
+];
+
+let currentIndex = 0;
+let currentChances = 0;
+let answeredCorrectly = false;
+
+const vocabWordElem = document.getElementById("vocab-word");
+const answersElem = document.getElementById("answers");
+const farsiContextElem = document.getElementById("farsi-context");
+const englishContextElem = document.getElementById("english-context");
+const audioPlayer = document.getElementById("audio-player");
+const backBtn = document.getElementById("back-btn");
+const nextBtn = document.getElementById("next-btn");
+const progressText = document.getElementById("progress-text");
+const revealBtn = document.getElementById("reveal-btn");
+const revealIndicator = document.getElementById("reveal-indicator");
+const audioMCSection = document.getElementById("audio-mc-section");
+
+function shuffleArray(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+function loadWord(index) {
+  const vocab = vocabData[index];
+  currentChances = 0;
+  answeredCorrectly = false;
+
+  vocabWordElem.textContent = vocab.word;
+
+  let options = [
+    { text: vocab.correct, isCorrect: true },
+    { text: vocab.distractors[0], isCorrect: false },
+    { text: vocab.distractors[1], isCorrect: false },
+  ];
+  options = shuffleArray(options);
+
+  answersElem.innerHTML = "";
+  const colors = ["color-blue", "color-orange", "color-purple"];
+  options.forEach((option, idx) => {
+    const div = document.createElement("div");
+    div.className = `answer-box ${colors[idx]}`;
+    div.textContent = option.text;
+    div.dataset.isCorrect = option.isCorrect;
+
+    const feedbackSpan = document.createElement("span");
+    feedbackSpan.className = "feedback";
+    div.appendChild(feedbackSpan);
+
+    div.addEventListener("click", () => {
+      if (answeredCorrectly) return;
+      if (div.classList.contains("disabled")) return;
+
+      currentChances++;
+
+      if (option.isCorrect) {
+        feedbackSpan.textContent = "✅";
+        answeredCorrectly = true;
+        disableAllExcept(div);
+        if (vocab.multipleChoice) showAudioMC(vocab.multipleChoice[0]);
+      } else {
+        feedbackSpan.textContent = "❌";
+        if (currentChances >= 2) {
+          showCorrectAnswer();
+          disableAllExcept(null);
+          if (vocab.multipleChoice) showAudioMC(vocab.multipleChoice[0]);
+        } else {
+          div.classList.add("disabled");
+        }
+      }
+    });
+
+    answersElem.appendChild(div);
+  });
+
+  farsiContextElem.textContent = vocab.farsiContext;
+  farsiContextElem.classList.remove("context-clear");
+  englishContextElem.textContent = "";
+  revealBtn.disabled = true;
+  revealBtn.classList.remove("active");
+  revealIndicator.style.display = "none";
+
+  audioPlayer.src = vocab.audio;
+  audioPlayer.load();
+
+  progressText.textContent = `Vocabulary ${index + 1} of ${vocabData.length}`;
+  backBtn.disabled = index === 0;
+  nextBtn.disabled = index === vocabData.length - 1;
+
+  audioMCSection.style.display = "none";
+}
+
+function disableAllExcept(exceptDiv) {
+  const answerBoxes = answersElem.querySelectorAll(".answer-box");
+  answerBoxes.forEach(box => { if (box !== exceptDiv) box.classList.add("disabled"); });
+}
+
+function showCorrectAnswer() {
+  const answerBoxes = answersElem.querySelectorAll(".answer-box");
+  answerBoxes.forEach(box => { if (box.dataset.isCorrect === "true") box.querySelector(".feedback").textContent = "✅"; });
+}
+
+function showAudioMC(mcData) {
+  if (!mcData) return;
+  audioMCSection.style.display = "block";
+  audioMCSection.innerHTML = "";
+
+  const questionElem = document.createElement("p");
+  questionElem.textContent = mcData.question;
+  audioMCSection.appendChild(questionElem);
+
+  mcData.options.forEach((opt, idx) => {
+    const div = document.createElement("div");
+    const colors = ["color-blue", "color-orange", "color-purple"];
+    div.className = `answer-box ${colors[idx]}`;
+    div.dataset.correct = opt.correct;
+    div.textContent = opt.answer;
+
+    const feedbackSpan = document.createElement("span");
+    feedbackSpan.className = "feedback";
+    div.appendChild(feedbackSpan);
+
+    div.addEventListener("click", () => {
+      if (div.classList.contains("disabled")) return;
+
+      if (opt.correct) {
+        feedbackSpan.textContent = "✅";
+        revealBtn.disabled = false;
+        revealBtn.classList.add("active");
+        revealIndicator.style.display = "block";
+        disableAllAudioExcept(div);
+      } else {
+        feedbackSpan.textContent = "❌";
+        div.classList.add("disabled");
+        const remaining = audioMCSection.querySelectorAll(".answer-box:not(.disabled)");
+        if (remaining.length === 1) {
+          remaining[0].querySelector(".feedback").textContent = "✅";
+          revealBtn.disabled = false;
+          revealBtn.classList.add("active");
+          revealIndicator.style.display = "block";
+          disableAllAudioExcept(remaining[0]);
+        }
+      }
+    });
+
+    audioMCSection.appendChild(div);
+  });
+}
+
+function disableAllAudioExcept(exceptDiv) {
+  const answerBoxes = audioMCSection.querySelectorAll(".answer-box");
+  answerBoxes.forEach(box => { if (box !== exceptDiv) box.classList.add("disabled"); });
+}
+
+revealBtn.addEventListener("click", () => {
+  farsiContextElem.classList.add("context-clear");
+  englishContextElem.textContent = vocabData[currentIndex].englishContext;
+  revealBtn.disabled = true;
+  revealBtn.classList.remove("active");
+  revealIndicator.style.display = "none";
+});
+
+backBtn.addEventListener("click", () => {
+  if (currentIndex > 0) { currentIndex--; loadWord(currentIndex); }
+});
+
+nextBtn.addEventListener("click", () => {
+  if (currentIndex < vocabData.length - 1) { currentIndex++; loadWord(currentIndex); }
+});
+
+loadWord(currentIndex);
+</script>
+<!-- celebration + feedback system -->
+<style>
+  #gif-container {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    pointer-events: none;
+    z-index: 9999;
+    overflow: hidden;
+  }
+
+  .celebration-gif {
+    position: absolute;
+    object-fit: contain;
+    animation: floatUp 2200ms cubic-bezier(.2,.9,.2,1) forwards;
+    will-change: transform, opacity;
+    user-select: none;
+    -webkit-user-drag: none;
+  }
+
+  @keyframes floatUp {
+    0% { opacity: 1; transform: translateY(0) scale(1) rotate(0deg); }
+    100% { opacity: 0; transform: translateY(-160px) scale(1.45) rotate(20deg); }
+  }
+
+  #try-again {
+    color: red;
+    font-size: 1.2rem;
+    font-weight: bold;
+    margin-top: 12px;
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  #try-again.show {
+    opacity: 1;
+  }
+</style>
+
+<div id="gif-container"></div>
+<div id="try-again"></div>
+
+<audio id="sound-correct" src="correct.mp3" preload="auto"></audio>
+<audio id="sound-wrong" src="wrong.mp3" preload="auto"></audio>
+
+<script>
+(function(){
+  const gifList = [
+    "https://media.giphy.com/media/111ebonMs90YLu/giphy.gif",
+    "https://media.giphy.com/media/26gsiCIKW7ANEmxKE/giphy.gif",
+    "https://media.giphy.com/media/3o7TKMt1VVNkHV2PaE/giphy.gif",
+    "https://media.giphy.com/media/xT0xeJpnrWC4XWblEk/giphy.gif"
+  ];
+
+  const container = document.getElementById("gif-container");
+  const tryAgainEl = document.getElementById("try-again");
+  const soundCorrect = document.getElementById("sound-correct");
+  const soundWrong = document.getElementById("sound-wrong");
+
+  function spawnGifAt(x, y) {
+    const img = document.createElement("img");
+    img.src = gifList[Math.floor(Math.random() * gifList.length)];
+    img.className = "celebration-gif";
+
+    const size = 60 + Math.floor(Math.random() * 120); // 60–180 px
+    img.style.width = size + "px";
+    img.style.height = size + "px";
+
+    const offsetX = Math.floor(Math.random() * 120) - 60;
+    const offsetY = Math.floor(Math.random() * 60) - 30;
+    img.style.left = (x - size/2 + offsetX) + "px";
+    img.style.top = (y - size/2 + offsetY) + "px";
+
+    img.style.transform = `rotate(${Math.floor(Math.random() * 50) - 25}deg)`;
+
+    container.appendChild(img);
+
+    setTimeout(() => img.remove(), 2400);
+  }
+
+  function burstAt(x, y) {
+    const count = 3 + Math.floor(Math.random() * 3); // 3–5 gifs
+    for (let i = 0; i < count; i++) {
+      setTimeout(() => spawnGifAt(
+        x + Math.floor(Math.random()*50-25),
+        y + Math.floor(Math.random()*30-15)
+      ), i * 100);
+    }
+  }
+
+  function showTryAgain() {
+    tryAgainEl.textContent = "❌ Try again";
+    tryAgainEl.classList.add("show");
+    setTimeout(() => tryAgainEl.classList.remove("show"), 1500);
+  }
+
+  document.addEventListener("click", function(e) {
+    const answerBox = e.target.closest(".answer-box");
+    if (!answerBox) return;
+
+    const isCorrect = answerBox.dataset.correct === "true" ||
+                      answerBox.dataset.isCorrect === "true" ||
+                      answerBox.getAttribute("data-is-correct") === "true";
+
+    if (isCorrect) {
+      soundCorrect.currentTime = 0;
+      soundCorrect.play();
+      burstAt(e.pageX || window.innerWidth/2, e.pageY || window.innerHeight/2);
+    } else {
+      soundWrong.currentTime = 0;
+      soundWrong.play();
+      showTryAgain();
+    }
+  });
+})();
+</script>
+<!-- end celebration + feedback system -->
+</body>
+</html>
